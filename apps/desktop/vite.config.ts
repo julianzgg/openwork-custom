@@ -2,7 +2,6 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import electron from 'vite-plugin-electron';
 import path from 'path';
-import pkg from './package.json';
 
 // Desktop app with local React UI
 // No longer uses remote UI from Vercel
@@ -33,9 +32,6 @@ export default defineConfig(() => ({
           reload();
         },
         vite: {
-          define: {
-            'process.env.npm_package_version': JSON.stringify(pkg.version),
-          },
           build: {
             outDir: 'dist-electron/preload',
             lib: {
