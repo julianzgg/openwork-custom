@@ -35,7 +35,7 @@ export default defineConfig({
     {
       name: 'electron-fast',
       testMatch: /.*(home|execution|settings|settings-bedrock)\.spec\.ts/,
-      timeout: 60000,
+      timeout: 30000,
     },
     {
       name: 'electron-integration',
