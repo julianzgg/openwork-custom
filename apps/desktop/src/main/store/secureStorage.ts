@@ -187,17 +187,19 @@ export function deleteApiKey(provider: string): boolean {
 /**
  * Supported API key providers
  */
-export type ApiKeyProvider = 'anthropic' | 'openai' | 'openrouter' | 'google' | 'xai' | 'deepseek' | 'zai' | 'custom' | 'bedrock' | 'litellm';
+export type ApiKeyProvider = 'anthropic' | 'openai' | 'openrouter' | 'google' | 'minimax' | 'groq' | 'xai' | 'deepseek' | 'zai' | 'custom' | 'bedrock' | 'litellm';
 
 /**
  * Get all API keys for all providers
  */
 export async function getAllApiKeys(): Promise<Record<ApiKeyProvider, string | null>> {
-  const [anthropic, openai, openrouter, google, xai, deepseek, zai, custom, bedrock, litellm] = await Promise.all([
+  const [anthropic, openai, openrouter, google, minimax, groq, xai, deepseek, zai, custom, bedrock, litellm] = await Promise.all([
     getApiKey('anthropic'),
     getApiKey('openai'),
     getApiKey('openrouter'),
     getApiKey('google'),
+    getApiKey('minimax'),
+    getApiKey('groq'),
     getApiKey('xai'),
     getApiKey('deepseek'),
     getApiKey('zai'),
@@ -206,7 +208,7 @@ export async function getAllApiKeys(): Promise<Record<ApiKeyProvider, string | n
     getApiKey('litellm'),
   ]);
 
-  return { anthropic, openai, openrouter, google, xai, deepseek, zai, custom, bedrock, litellm };
+  return { anthropic, openai, openrouter, google, minimax, groq, xai, deepseek, zai, custom, bedrock, litellm };
 }
 
 /**
@@ -227,6 +229,7 @@ export function getBedrockCredentials(): Record<string, string> | null {
   } catch {
     return null;
   }
+}
 }
 
 /**

@@ -423,6 +423,10 @@ export class OpenCodeAdapter extends EventEmitter<OpenCodeAdapterEvents> {
       env.OLLAMA_HOST = selectedModel.baseUrl;
       console.log('[OpenCode CLI] Using Ollama host:', selectedModel.baseUrl);
     }
+    if (apiKeys.minimax) {
+      env.MINIMAX_API_KEY = apiKeys.minimax;
+      console.log('[OpenCode CLI] Using Minimax API key from settings');
+    }
 
     // Log config environment variable
     console.log('[OpenCode CLI] OPENCODE_CONFIG in env:', process.env.OPENCODE_CONFIG);

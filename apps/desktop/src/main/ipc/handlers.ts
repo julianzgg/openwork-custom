@@ -82,7 +82,7 @@ import {
 } from '../test-utils/mock-task-flow';
 
 const MAX_TEXT_LENGTH = 8000;
-const ALLOWED_API_KEY_PROVIDERS = new Set(['anthropic', 'openai', 'openrouter', 'google', 'xai', 'deepseek', 'zai', 'custom', 'bedrock', 'litellm']);
+const ALLOWED_API_KEY_PROVIDERS = new Set(['anthropic', 'openai', 'openrouter', 'google', 'minimax', 'groq', 'xai', 'deepseek', 'zai', 'custom', 'bedrock', 'litellm']);
 const API_KEY_VALIDATION_TIMEOUT_MS = 15000;
 
 interface OllamaModel {
@@ -916,6 +916,25 @@ export function registerIPCHandlers(): void {
               headers: {
                 'Authorization': `Bearer ${sanitizedKey}`,
               },
+            },
+            API_KEY_VALIDATION_TIMEOUT_MS
+          );
+          break;
+
+        case 'minimax':
+          response = await fetchWithTimeout(
+            'https://api.minimax.io/v1/chat/completions',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${sanitizedKey}`,
+              },
+              body: JSON.stringify({
+                model: 'MiniMax-M2.1',
+                max_tokens: 1,
+                messages: [{ role: 'user', content: 'test' }],
+              }),
             },
             API_KEY_VALIDATION_TIMEOUT_MS
           );

@@ -437,7 +437,7 @@ export async function generateOpenCodeConfig(): Promise<string> {
   // Enable providers - add ollama and litellm if configured
   const ollamaConfig = getOllamaConfig();
   const litellmConfig = getLiteLLMConfig();
-  const baseProviders = ['anthropic', 'openai', 'openrouter', 'google', 'xai', 'deepseek', 'zai-coding-plan', 'amazon-bedrock'];
+  const baseProviders = ['anthropic', 'openai', 'openrouter', 'google', 'minimax', 'groq', 'xai', 'deepseek', 'zai-coding-plan', 'amazon-bedrock'];
   let enabledProviders = [...baseProviders];
   if (ollamaConfig?.enabled) {
     enabledProviders.push('ollama');
