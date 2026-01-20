@@ -3,103 +3,90 @@ name: dev-browser
 description: Browser automation via MCP tools. ALWAYS use these tools for ANY web task - navigating sites, clicking, typing, filling forms, taking screenshots, or extracting data. This is the ONLY way to control the browser.
 ---
 
-# Dev Browser
+# Dev Browser - MANDATORY RULES
 
-Browser automation using MCP tools. Use these tools directly for all web automation tasks.
+## RULE 1: AFTER EVERY CLICK → CHECK TABS
 
-## Tools
+```
+browser_tabs(action="list")                    ← Note: X tabs
+browser_click(...)
+browser_tabs(action="list")                    ← Compare to X
+```
 
-**browser_navigate(url, page_name?)** - Navigate to a URL
-- url: The URL to visit (e.g., "google.com" or "https://example.com")
-- page_name: Optional name for the page (default: "main")
+If tab count increased:
+```
+browser_tabs(action="switch", index=NEW_INDEX)
+browser_wait(condition="timeout", timeout=3000) ← MUST wait!
+browser_screenshot()                            ← Now verify
+```
 
-**browser_snapshot(page_name?)** - Get the page's accessibility tree
-- Returns YAML with element refs like [ref=e5]
-- Use these refs with browser_click and browser_type
+**NEVER click twice without checking tabs between clicks.**
 
-**browser_click(x?, y?, ref?, selector?, page_name?)** - Click on the page
-- x, y: Pixel coordinates (default method)
-- ref: Element ref from browser_snapshot (alternative)
-- selector: CSS selector (alternative)
+## RULE 2: VERIFICATION = SEEING IN SCREENSHOT
 
-**browser_type(ref?, selector?, text, press_enter?, page_name?)** - Type into an input
-- ref: Element ref from browser_snapshot (preferred)
-- selector: CSS selector as fallback
-- text: The text to type
-- press_enter: Set to true to press Enter after typing
+You ONLY know an action worked if you SEE the result in a screenshot.
 
-**browser_screenshot(page_name?, full_page?)** - Take a screenshot
-- Returns the image for visual inspection
-- full_page: Set to true for full scrollable page
+```
+browser_keyboard(text="Hello")
+browser_screenshot()
+"I see 'Hello' in the document body" ← THIS is verification
+```
 
-**browser_evaluate(script, page_name?)** - Run custom JavaScript
-- script: Plain JavaScript code (no TypeScript)
+**NEVER say "✓ typed text" without a screenshot showing it.**
 
-**browser_pages(action, page_name?)** - Manage pages
-- action: "list" to see all pages, "close" to close a page
+## RULE 3: AFTER TAB SWITCH → WAIT, NEVER NAVIGATE
 
-**browser_keyboard(text?, key?, page_name?)** - Type to the focused element
-- text: Text to type (uses real keyboard events)
-- key: Special key like "Enter", "Tab", "Escape", or combos like "Control+a"
-- USE THIS for complex editors like Google Docs, Monaco, etc. that don't have simple input refs
-- Workflow: first click to focus the editor area, then use browser_keyboard to type
+```
+browser_tabs(action="switch", index=1)
+browser_wait(condition="timeout", timeout=2000)
+browser_screenshot()
+```
 
-**browser_sequence(actions, page_name?)** - Execute multiple actions efficiently
-- actions: Array of {action, ref?, selector?, x?, y?, text?, press_enter?, timeout?}
-- Supported actions: "click", "type", "snapshot", "screenshot", "wait"
-- Use for multi-step operations like form filling
+**CRITICAL:** If screenshot still shows old page after tab switch:
+- The tab switch is slow, NOT failed
+- Solution: `browser_wait(timeout=3000)` then screenshot again
+- **NEVER call browser_navigate** - it will navigate the WRONG tab and create duplicates!
 
-## Workflow
+**FORBIDDEN after clicking a link that opens a new tab:**
+```
+browser_navigate(...)  ← FORBIDDEN! Creates duplicate tabs!
+```
 
-1. **Navigate**: `browser_navigate("google.com")`
-2. **Discover elements**: `browser_snapshot()` - find refs like [ref=e5]
-3. **Interact**: `browser_click(ref="e5")` or `browser_type(ref="e3", text="search query", press_enter=true)`
-4. **Verify**: `browser_screenshot()` to see the result
+**Why:** After tab switch, browser_navigate affects the OLD tab, not the new one. This creates two identical tabs.
 
-## Examples
+## RULE 4: CANVAS APPS (Google Docs/Sheets/Figma)
 
-### Google Search
+Use `browser_keyboard(text="...")` not `browser_type`. Click coordinates to focus first.
 
-1. browser_navigate(url="google.com")
-2. browser_snapshot() -> find search box [ref=e12]
-3. browser_type(ref="e12", text="cute animals", press_enter=true)
-4. browser_screenshot() -> see search results
+```
+browser_click(x=640, y=400)     ← Focus editor area
+browser_keyboard(text="Hello")
+browser_screenshot()            ← Verify text appeared
+```
 
-### Google Docs
+## RULE 5: TASK COMPLETION
 
-**IMPORTANT**: For Google Docs/Sheets/Slides, ALWAYS navigate directly - don't click through Drive UI (new tabs don't work well):
+Before saying "complete":
+1. Take screenshot
+2. For EACH requirement, state: "I see [X] in the screenshot" or "I do NOT see [X]"
+3. If anything missing → fix it, don't claim done
 
-1. browser_navigate(url="docs.google.com/document/create") -> creates new doc directly
-2. browser_click(x=640, y=300) -> click on document area to focus the editor
-3. browser_keyboard(text="Hello, this is my document") -> type with real keyboard events
-4. browser_keyboard(key="Enter") -> press Enter for new line
-5. browser_keyboard(text="Second paragraph")
-6. browser_screenshot() -> verify text was typed
+## TOOLS
 
-Direct URLs to remember:
-- New Doc: docs.google.com/document/create
-- New Sheet: docs.google.com/spreadsheets/create
-- New Slide: docs.google.com/presentation/create
+- `browser_navigate(url)` - Go to URL
+- `browser_snapshot()` - Get element refs
+- `browser_click(ref?, x?, y?)` - Click
+- `browser_type(ref, text)` - Type in input field
+- `browser_keyboard(text?, key?)` - Real keyboard (for canvas apps)
+- `browser_screenshot()` - Capture current state
+- `browser_tabs(action, index?)` - List/switch/close tabs (action: "list", "switch", "close")
+- `browser_wait(condition, timeout?)` - Wait (condition: "load", "timeout")
+- `browser_evaluate(script)` - Run JavaScript
 
-## Login Pages
+## LOGIN PAGES
 
-When you encounter a login page (e.g., Google Sign-In, OAuth screens, authentication prompts):
-- Do NOT say you cannot log in or suggest alternative approaches
-- Instead, ASK the user to log in manually in the browser window
-- Take a screenshot to show the user the login page
-- Say something like: "I've reached a login page. Please log in to your account in the browser window, then let me know when you're done."
-- WAIT for the user to confirm they've logged in before continuing
-- After the user confirms login, take another screenshot to verify you're past the login screen
-- Then continue with the original task
+Ask user to log in manually, wait for confirmation, then continue.
 
-This interactive login flow is essential because:
-- Users expect to authenticate themselves for security
-- Many services require human verification (CAPTCHAs, 2FA)
-- The agent should not give up on tasks that require authentication
+## RETRY LIMIT
 
-## Filesystem
-
-For saving/downloading content:
-- Use browser's native download (click download buttons, Save As)
-- Chrome handles downloads with its own permissions
-- For text/data, copy to clipboard so users can paste where they want
+After 3 failed attempts at same action → try different approach or report blocker.
