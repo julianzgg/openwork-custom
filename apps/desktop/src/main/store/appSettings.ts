@@ -1,6 +1,9 @@
 import Store from 'electron-store';
 import type { SelectedModel, OllamaConfig, LiteLLMConfig } from '@accomplish/shared';
 
+/** Supported UI languages */
+export type UILanguage = 'en' | 'zh-CN' | 'auto';
+
 /**
  * App settings schema
  */
@@ -13,6 +16,8 @@ interface AppSettingsSchema {
   selectedModel: SelectedModel | null;
   /** Ollama server configuration */
   ollamaConfig: OllamaConfig | null;
+  /** UI language preference ('auto' follows system) */
+  language: UILanguage;
   /** LiteLLM proxy configuration */
   litellmConfig: LiteLLMConfig | null;
 }
@@ -27,6 +32,7 @@ const appSettingsStore = new Store<AppSettingsSchema>({
       model: 'anthropic/claude-opus-4-5',
     },
     ollamaConfig: null,
+    language: 'auto',
     litellmConfig: null,
   },
 });
@@ -88,6 +94,21 @@ export function setOllamaConfig(config: OllamaConfig | null): void {
 }
 
 /**
+/**
+ * Get UI language preference
+ */
+export function getLanguage(): UILanguage {
+  return appSettingsStore.get('language');
+}
+
+/**
+ * Set UI language preference
+ */
+export function setLanguage(language: UILanguage): void {
+  appSettingsStore.set('language', language);
+}
+
+/**
  * Get LiteLLM configuration
  */
 export function getLiteLLMConfig(): LiteLLMConfig | null {
@@ -110,6 +131,7 @@ export function getAppSettings(): AppSettingsSchema {
     onboardingComplete: appSettingsStore.get('onboardingComplete'),
     selectedModel: appSettingsStore.get('selectedModel'),
     ollamaConfig: appSettingsStore.get('ollamaConfig') ?? null,
+    language: appSettingsStore.get('language'),
     litellmConfig: appSettingsStore.get('litellmConfig') ?? null,
   };
 }
