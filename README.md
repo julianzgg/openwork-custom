@@ -1,4 +1,8 @@
 <p align="center">
+  <strong>English</strong> | <strong><a href="docs/README.zh.md">中文</a></strong>
+</p>
+
+<p align="center">
   <img src="docs/banner.svg" alt="Openwork - Open source AI desktop agent that automates file management, document creation, and browser tasks with your own AI API keys" width="100%" />
 </p>
 
